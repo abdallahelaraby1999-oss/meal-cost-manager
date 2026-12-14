@@ -26,11 +26,13 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android Licenses
-        run: yes | sdkmanager --licenses
+      - name: Install Android SDK Packages
+        run: |
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+          sdkmanager --sdk_root="$ANDROID_HOME" --install \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
 
       - name: Prepare App
         run: |
@@ -40,7 +42,6 @@ jobs:
           cp extracted/Meal_Cost_Manager_V1.0/* www/
 
           npm init -y
-
           npm install @capacitor/core@6 @capacitor/android@6
           npm install -D @capacitor/cli@6
 
