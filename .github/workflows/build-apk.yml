@@ -29,10 +29,8 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Locate Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Install Android SDK Packages
         run: |
@@ -50,7 +48,7 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Prepare Meal Cost Manager V1.1
+      - name: Prepare App
         run: |
           unzip -q Meal_Cost_Manager_V1.1_GitHub.zip -d extracted
 
@@ -58,13 +56,9 @@ jobs:
 
           cp -r extracted/Meal_Cost_Manager_V1.1/. www/
 
-          test -f www/index.html || {
-            echo "ERROR: index.html not found"
-            exit 1
-          }
+          test -f www/index.html
 
           npm init -y
-
           npm install @capacitor/core@6 @capacitor/android@6
           npm install -D @capacitor/cli@6
 
@@ -79,13 +73,49 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug APK V1.1
+      - name: Configure Maven Mirror
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          python3 <<'PY'
+          from pathlib import Path
 
-      - name: Upload APK V1.1
+          mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+
+          for p in Path("android").rglob("*.gradle"):
+              content = p.read_text()
+              if "mavenCentral()" in content:
+                  content = content.replace(
+                      "mavenCentral()",
+                      mirror + "\n        mavenCentral()"
+                  )
+                  p.write_text(content)
+                  print("Updated:", p)
+          PY
+
+      - name: Build Debug APK
+        working-directory: android
+        shell: bash
+        run: |
+          chmod +x gradlew
+
+          for attempt in 1 2 3; do
+            echo "Build attempt $attempt"
+
+            if ./gradlew assembleDebug \
+              --no-daemon \
+              --max-workers=2; then
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed. Waiting before retry..."
+              sleep $((attempt * 30))
+            fi
+          done
+
+          echo "ERROR: APK build failed after 3 attempts"
+          exit 1
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Meal-Cost-Manager-V1.1-APK
