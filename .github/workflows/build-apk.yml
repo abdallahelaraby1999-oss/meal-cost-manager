@@ -1,11 +1,14 @@
 
-name: Build Meal Cost Manager APK
+name: Build Meal Cost Manager APK V1.1
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -37,11 +40,8 @@ jobs:
 
           if [ -z "$SDKMANAGER" ]; then
             echo "ERROR: sdkmanager not found"
-            find "$ANDROID_HOME" -maxdepth 5 -type f | head -n 100
             exit 1
           fi
-
-          echo "Using sdkmanager: $SDKMANAGER"
 
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
 
@@ -50,14 +50,21 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Prepare App
+      - name: Prepare Meal Cost Manager V1.1
         run: |
-          unzip Meal_Cost_Manager_V1.0_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V1.1_GitHub.zip -d extracted
 
-          mkdir www
-          cp extracted/Meal_Cost_Manager_V1.0/* www/
+          mkdir -p www
+
+          cp -r extracted/Meal_Cost_Manager_V1.1/. www/
+
+          test -f www/index.html || {
+            echo "ERROR: index.html not found"
+            exit 1
+          }
 
           npm init -y
+
           npm install @capacitor/core@6 @capacitor/android@6
           npm install -D @capacitor/cli@6
 
@@ -72,15 +79,16 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Build Debug APK V1.1
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK V1.1
         uses: actions/upload-artifact@v4
         with:
-          name: Meal-Cost-Manager-V1.0-APK
+          name: Meal-Cost-Manager-V1.1-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
