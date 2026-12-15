@@ -1,5 +1,5 @@
 
-name: Build Meal Cost Manager APK V2.1
+name: Build Meal Cost Manager APK V2.2
 
 on:
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
           java-version: '17'
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
 
@@ -48,24 +48,25 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Check V2.1 ZIP
+      - name: Check V2.2 ZIP
         run: |
-          ZIP_FILE="Meal_Cost_Manager_V2.1_GitHub.zip"
+          ZIP_FILE="Meal_Cost_Manager_V2.2_GitHub.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: $ZIP_FILE not found in repository root"
+            echo "Repository files:"
             ls -la
             exit 1
           fi
 
           unzip -t "$ZIP_FILE"
 
-      - name: Prepare App V2.1
+      - name: Prepare App V2.2
         run: |
           rm -rf extracted www android
           mkdir -p extracted www
 
-          unzip -q Meal_Cost_Manager_V2.1_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V2.2_GitHub.zip -d extracted
 
           APP_DIR=$(find extracted -type f -name index.html -printf '%h\n' | head -n 1)
 
@@ -79,8 +80,8 @@ jobs:
 
           test -f www/index.html
           test -f www/native-downloads-entry.js
-          test -f www/Meal_Cost_Manager_V2.1_Template_Stock.xlsx
-          test -f www/Meal_Cost_Manager_V2.1_Template_Menu.xlsx
+          test -f www/Meal_Cost_Manager_V2.2_Template_Stock.xlsx
+          test -f www/Meal_Cost_Manager_V2.2_Template_Menu.xlsx
           test -d www/android-icon-assets/res
 
       - name: Initialize Capacitor Project
@@ -107,18 +108,26 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Configure Android Maven Mirror
+        run: |
+          cd android
+
+          if ! grep -q "maven-central.storage-download.googleapis.com" settings.gradle; then
+            sed -i '/repositories {/a\        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }' settings.gradle
+          fi
+
       - name: Build Android APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Verify APK
         run: |
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
 
           if [ ! -f "$APK_PATH" ]; then
-            echo "ERROR: APK file was not generated"
+            echo "ERROR: APK was not generated"
             find android -type f -name "*.apk"
             exit 1
           fi
@@ -128,7 +137,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Meal-Cost-Manager-V2.1-APK
+          name: Meal-Cost-Manager-V2.2-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
