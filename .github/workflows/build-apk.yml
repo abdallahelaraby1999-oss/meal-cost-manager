@@ -1,5 +1,5 @@
 
-name: Build Meal Cost Manager APK V1.3
+name: Build Meal Cost Manager APK V1.4
 
 on:
   workflow_dispatch:
@@ -48,23 +48,17 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Prepare App V1.3
+      - name: Prepare App V1.4
         run: |
-          unzip -q Meal_Cost_Manager_V1.3_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V1.4_GitHub.zip -d extracted
 
           mkdir -p www
 
-          cp -r extracted/Meal_Cost_Manager_V1.3/. www/
+          cp -r extracted/Meal_Cost_Manager_V1.4/. www/
 
-          test -f www/index.html || {
-            echo "ERROR: index.html not found"
-            exit 1
-          }
-
-          test -f www/Meal_Cost_Manager_V1.3_Template.xlsx || {
-            echo "ERROR: Excel template not found"
-            exit 1
-          }
+          test -f www/index.html
+          test -f www/Meal_Cost_Manager_V1.4_Template_Stock.xlsx
+          test -f www/Meal_Cost_Manager_V1.4_Template_Menu.xlsx
 
           npm init -y
 
@@ -81,6 +75,8 @@ jobs:
 
           npx cap add android
           npx cap sync android
+
+          cp -R www/android-icon-assets/res/. android/app/src/main/res/
 
       - name: Configure Maven Mirror
         run: |
@@ -101,7 +97,7 @@ jobs:
                   print("Updated:", p)
           PY
 
-      - name: Build Debug APK V1.3
+      - name: Build Debug APK V1.4
         working-directory: android
         shell: bash
         run: |
@@ -125,11 +121,10 @@ jobs:
           echo "ERROR: APK build failed after 3 attempts"
           exit 1
 
-      - name: Upload APK V1.3
+      - name: Upload APK V1.4
         uses: actions/upload-artifact@v4
         with:
-          name: Meal-Cost-Manager-V1.3-APK
+          name: Meal-Cost-Manager-V1.4-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-
