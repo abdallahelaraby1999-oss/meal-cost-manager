@@ -50,11 +50,20 @@ jobs:
 
       - name: Prepare App V1.7
         run: |
-          unzip -q Meal_Cost_Manager_V1.7_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V1.7_Updated_GitHub.zip -d extracted
 
           mkdir -p www
 
-          cp -R extracted/Meal_Cost_Manager_V1.7/. www/
+          APP_DIR=$(find extracted -type f -name index.html -printf '%h\n' | head -n 1)
+
+          if [ -z "$APP_DIR" ]; then
+            echo "ERROR: index.html not found inside ZIP"
+            exit 1
+          fi
+
+          echo "App directory: $APP_DIR"
+
+          cp -R "$APP_DIR"/. www/
 
           test -f www/index.html
           test -f www/native-downloads-entry.js
