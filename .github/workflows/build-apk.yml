@@ -1,5 +1,5 @@
 
-name: Build Meal Cost Manager APK V1.7
+name: Build Meal Cost Manager APK V1.8
 
 on:
   workflow_dispatch:
@@ -48,9 +48,9 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Prepare App V1.7
+      - name: Prepare App V1.8
         run: |
-          unzip -q Meal_Cost_Manager_V1.7_Updated_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V1.8_Cost_Calculation_Fix_GitHub.zip -d extracted
 
           mkdir -p www
 
@@ -67,8 +67,8 @@ jobs:
 
           test -f www/index.html
           test -f www/native-downloads-entry.js
-          test -f www/Meal_Cost_Manager_V1.7_Template_Stock.xlsx
-          test -f www/Meal_Cost_Manager_V1.7_Template_Menu.xlsx
+          test -f www/Meal_Cost_Manager_V1.8_Template_Stock.xlsx
+          test -f www/Meal_Cost_Manager_V1.8_Template_Menu.xlsx
           test -d www/android-icon-assets/res
 
           cd www
@@ -89,6 +89,7 @@ jobs:
           npx esbuild native-downloads-entry.js \
             --bundle \
             --format=iife \
+            --platform=browser \
             --outfile=native-downloads.js
 
           cd ..
@@ -133,7 +134,7 @@ jobs:
                   print("Updated:", p)
           PY
 
-      - name: Build Debug APK V1.7
+      - name: Build Debug APK V1.8
         working-directory: android
         shell: bash
         run: |
@@ -157,10 +158,10 @@ jobs:
           echo "ERROR: APK build failed after 3 attempts"
           exit 1
 
-      - name: Upload APK V1.7
+      - name: Upload APK V1.8
         uses: actions/upload-artifact@v4
         with:
-          name: Meal-Cost-Manager-V1.7-APK
+          name: Meal-Cost-Manager-V1.8-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
