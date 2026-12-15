@@ -1,4 +1,5 @@
-name: Build Meal Cost Manager APK V1.10
+
+name: Build Meal Cost Manager APK V2.1
 
 on:
   workflow_dispatch:
@@ -47,9 +48,9 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Check V1.10 ZIP
+      - name: Check V2.1 ZIP
         run: |
-          ZIP_FILE="Meal_Cost_Manager_V1.10_Cost_Calculation_Fixed_GitHub.zip"
+          ZIP_FILE="Meal_Cost_Manager_V2.1_GitHub.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: $ZIP_FILE not found in repository root"
@@ -60,12 +61,12 @@ jobs:
 
           unzip -t "$ZIP_FILE"
 
-      - name: Prepare App V1.10
+      - name: Prepare App V2.1
         run: |
           rm -rf extracted www android
           mkdir -p extracted www
 
-          unzip -q Meal_Cost_Manager_V1.10_Cost_Calculation_Fixed_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V2.1_GitHub.zip -d extracted
 
           APP_DIR=$(find extracted -type f -name index.html -printf '%h\n' | head -n 1)
 
@@ -79,8 +80,8 @@ jobs:
 
           test -f www/index.html
           test -f www/native-downloads-entry.js
-          test -f www/Meal_Cost_Manager_V1.10_Template_Stock.xlsx
-          test -f www/Meal_Cost_Manager_V1.10_Template_Menu.xlsx
+          test -f www/Meal_Cost_Manager_V2.1_Template_Stock.xlsx
+          test -f www/Meal_Cost_Manager_V2.1_Template_Menu.xlsx
           test -d www/android-icon-assets/res
 
           cd www
