@@ -1,5 +1,5 @@
 
-name: Build Meal Cost Manager APK V1.8
+name: Build Meal Cost Manager APK V1.7
 
 on:
   workflow_dispatch:
@@ -48,18 +48,41 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Prepare App V1.8
+      - name: Prepare App V1.7
         run: |
-          unzip -q Meal_Cost_Manager_V1.8_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V1.7_GitHub.zip -d extracted
 
           mkdir -p www
 
-          cp -R extracted/Meal_Cost_Manager_V1.8/. www/
+          cp -R extracted/Meal_Cost_Manager_V1.7/. www/
 
           test -f www/index.html
-          test -f www/Meal_Cost_Manager_V1.8_Template_Stock.xlsx
-          test -f www/Meal_Cost_Manager_V1.8_Template_Menu.xlsx
+          test -f www/native-downloads-entry.js
+          test -f www/Meal_Cost_Manager_V1.7_Template_Stock.xlsx
+          test -f www/Meal_Cost_Manager_V1.7_Template_Menu.xlsx
           test -d www/android-icon-assets/res
+
+          cd www
+
+          npm init -y
+
+          npm install @capacitor/core@6 @capacitor/android@6 \
+            @capacitor/filesystem@6 @capacitor/share@6 \
+            xlsx@0.18.5
+
+          npm install -D @capacitor/cli@6 esbuild
+
+          mkdir -p vendor
+
+          cp node_modules/xlsx/dist/xlsx.full.min.js \
+            vendor/xlsx.full.min.js
+
+          npx esbuild native-downloads-entry.js \
+            --bundle \
+            --format=iife \
+            --outfile=native-downloads.js
+
+          cd ..
 
           npm init -y
 
@@ -101,7 +124,7 @@ jobs:
                   print("Updated:", p)
           PY
 
-      - name: Build Debug APK V1.8
+      - name: Build Debug APK V1.7
         working-directory: android
         shell: bash
         run: |
@@ -125,10 +148,10 @@ jobs:
           echo "ERROR: APK build failed after 3 attempts"
           exit 1
 
-      - name: Upload APK V1.8
+      - name: Upload APK V1.7
         uses: actions/upload-artifact@v4
         with:
-          name: Meal-Cost-Manager-V1.8-APK
+          name: Meal-Cost-Manager-V1.7-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
