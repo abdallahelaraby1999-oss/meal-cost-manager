@@ -1,4 +1,4 @@
-name: Build Meal Cost Manager APK V2.6.8
+name: Build Meal Cost Manager APK V2.6.9
 
 on:
   workflow_dispatch:
@@ -44,9 +44,9 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Check V2.6.8 ZIP
+      - name: Check V2.6.9 ZIP
         run: |
-          ZIP_FILE="Meal_Cost_Manager_V2.6.8_GitHub.zip"
+          ZIP_FILE="Meal_Cost_Manager_V2.6.9_GitHub.zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: $ZIP_FILE not found in repository root"
             ls -la
@@ -54,11 +54,11 @@ jobs:
           fi
           unzip -t "$ZIP_FILE"
 
-      - name: Prepare App V2.6.8
+      - name: Prepare App V2.6.9
         run: |
           rm -rf extracted www android
           mkdir -p extracted www
-          unzip -q Meal_Cost_Manager_V2.6.8_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V2.6.9_GitHub.zip -d extracted
           mkdir -p www
           APP_DIR=$(find extracted -type f -name index.html -printf '%h\n' | head -n 1)
           if [ -z "$APP_DIR" ]; then
@@ -69,9 +69,9 @@ jobs:
           cp -R "$APP_DIR"/. www/
           test -f www/index.html
           test -f www/native-downloads-entry.js
-          test -f www/Meal_Cost_Manager_V2.6.8_Template_Stock.xlsx
-          test -f www/Meal_Cost_Manager_V2.6.8_Template_Menu.xlsx
-          test -f www/Meal_Cost_Manager_V2.6.8_Template_Recipes.xlsx
+          test -f www/Meal_Cost_Manager_V2.6.9_Template_Stock.xlsx
+          test -f www/Meal_Cost_Manager_V2.6.9_Template_Menu.xlsx
+          test -f www/Meal_Cost_Manager_V2.6.9_Template_Recipes.xlsx
           test -d www/android-icon-assets/res
           cd www
           npm init -y
@@ -99,7 +99,7 @@ jobs:
           npx cap sync android
           cp -R www/android-icon-assets/res/. android/app/src/main/res/
 
-      - name: Set Android Version 2.6.8
+      - name: Set Android Version 2.6.9
         run: |
           python3 <<'PYVERSION'
           from pathlib import Path
@@ -108,12 +108,12 @@ jobs:
           if not p.exists():
               raise SystemExit("ERROR: android/app/build.gradle not found")
           s = p.read_text()
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 268", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "2.6.8"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 269", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "2.6.9"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("ERROR: Could not set Android versionCode/versionName")
           p.write_text(s)
-          print("Android version set to 2.6.8 (code 268)")
+          print("Android version set to 2.6.9 (code 269)")
           PYVERSION
 
       - name: Configure Maven Mirror
@@ -127,7 +127,7 @@ jobs:
                   p.write_text(content.replace("mavenCentral()", mirror + "\n        mavenCentral()"))
           PY
 
-      - name: Build Debug APK V2.6.8
+      - name: Build Debug APK V2.6.9
         working-directory: android
         shell: bash
         run: |
@@ -144,16 +144,16 @@ jobs:
           echo "ERROR: APK build failed after 3 attempts"
           exit 1
 
-      - name: Verify APK V2.6.8
+      - name: Verify APK V2.6.9
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK" || { echo "ERROR: APK missing or empty"; exit 1; }
           ls -lh "$APK"
 
-      - name: Upload APK V2.6.8
+      - name: Upload APK V2.6.9
         uses: actions/upload-artifact@v4
         with:
-          name: Meal-Cost-Manager-V2.6.8-APK
+          name: Meal-Cost-Manager-V2.6.9-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
