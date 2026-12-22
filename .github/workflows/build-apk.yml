@@ -1,4 +1,5 @@
-name: Build Meal Cost Manager APK V2.6.20
+
+name: Build Meal Cost Manager APK V2.6.21
 
 'on':
   workflow_dispatch:
@@ -32,6 +33,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Install Android SDK Packages
+        shell: bash
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME" -type f -name sdkmanager | head -n 1)
 
@@ -47,9 +49,10 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Check V2.6.20 ZIP
+      - name: Check V2.6.21 ZIP
+        shell: bash
         run: |
-          ZIP_FILE="Meal_Cost_Manager_V2.6.20_GitHub.zip"
+          ZIP_FILE="Meal_Cost_Manager_V2.6.21_GitHub.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: $ZIP_FILE not found in repository root"
@@ -59,12 +62,13 @@ jobs:
 
           unzip -t "$ZIP_FILE"
 
-      - name: Prepare App V2.6.20
+      - name: Prepare App V2.6.21
+        shell: bash
         run: |
           rm -rf extracted www android
           mkdir -p extracted www
 
-          unzip -q Meal_Cost_Manager_V2.6.20_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V2.6.21_GitHub.zip -d extracted
 
           APP_DIR=$(find extracted -type f -name index.html -printf '%h\n' | head -n 1)
 
@@ -117,7 +121,8 @@ jobs:
 
           cp -R www/android-icon-assets/res/. android/app/src/main/res/
 
-      - name: Set Android Version 2.6.20
+      - name: Set Android Version 2.6.21
+        shell: bash
         run: |
           python3 <<'PYVERSION'
           from pathlib import Path
@@ -132,14 +137,14 @@ jobs:
 
           s, code_count = re.subn(
               r"versionCode\s+\d+",
-              "versionCode 280",
+              "versionCode 281",
               s,
               count=1
           )
 
           s, name_count = re.subn(
               r'versionName\s+"[^"]+"',
-              'versionName "2.6.20"',
+              'versionName "2.6.21"',
               s,
               count=1
           )
@@ -148,10 +153,11 @@ jobs:
               raise SystemExit("ERROR: Could not set Android version")
 
           p.write_text(s)
-          print("Android version set to 2.6.20 (code 280)")
+          print("Android version set to 2.6.21 (code 281)")
           PYVERSION
 
       - name: Configure Maven Mirror
+        shell: bash
         run: |
           python3 <<'PY'
           from pathlib import Path
@@ -170,7 +176,7 @@ jobs:
                   )
           PY
 
-      - name: Build Debug APK V2.6.20
+      - name: Build Debug APK V2.6.21
         working-directory: android
         shell: bash
         run: |
@@ -191,7 +197,8 @@ jobs:
           echo "ERROR: APK build failed after 3 attempts"
           exit 1
 
-      - name: Verify APK V2.6.20
+      - name: Verify APK V2.6.21
+        shell: bash
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
 
@@ -202,10 +209,10 @@ jobs:
 
           ls -lh "$APK"
 
-      - name: Upload APK V2.6.20
+      - name: Upload APK V2.6.21
         uses: actions/upload-artifact@v4
         with:
-          name: Meal-Cost-Manager-V2.6.20-APK
+          name: Meal-Cost-Manager-V2.6.21-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
