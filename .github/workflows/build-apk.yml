@@ -1,5 +1,4 @@
-
-name: Build Meal Cost Manager APK V2.6.17
+name: Build Meal Cost Manager APK V2.6.18
 
 on:
   workflow_dispatch:
@@ -39,77 +38,56 @@ jobs:
             echo "ERROR: sdkmanager not found"
             exit 1
           fi
-
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
-
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
             "platform-tools" \
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Check V2.6.17 ZIP
+      - name: Check V2.6.18 ZIP
         run: |
-          ZIP_FILE="Meal_Cost_Manager_V2.6.17_RecipeReport_Update.zip"
-
+          ZIP_FILE="Meal_Cost_Manager_V2.6.18_GitHub.zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: $ZIP_FILE not found in repository root"
             ls -la
             exit 1
           fi
-
           unzip -t "$ZIP_FILE"
 
-      - name: Prepare App V2.6.17
+      - name: Prepare App V2.6.18
         run: |
           rm -rf extracted www android
           mkdir -p extracted www
-
-          unzip -q Meal_Cost_Manager_V2.6.17_RecipeReport_Update.zip -d extracted
-
+          unzip -q Meal_Cost_Manager_V2.6.18_GitHub.zip -d extracted
+          mkdir -p www
           APP_DIR=$(find extracted -type f -name index.html -printf '%h\n' | head -n 1)
-
           if [ -z "$APP_DIR" ]; then
             echo "ERROR: index.html not found inside ZIP"
             exit 1
           fi
-
           echo "App directory: $APP_DIR"
-
           cp -R "$APP_DIR"/. www/
-
           test -f www/index.html
           test -f www/native-downloads-entry.js
-          test -f www/Meal_Cost_Manager_V2.6.17_Template_Stock.xlsx
-          test -f www/Meal_Cost_Manager_V2.6.17_Template_Menu.xlsx
-          test -f www/Meal_Cost_Manager_V2.6.17_Template_Recipes.xlsx
+          test -f www/Meal_Cost_Manager_V2.6.18_Template_Stock.xlsx
+          test -f www/Meal_Cost_Manager_V2.6.18_Template_Menu.xlsx
+          test -f www/Meal_Cost_Manager_V2.6.18_Template_Recipes.xlsx
           test -d www/android-icon-assets/res
-
           cd www
-
           npm init -y
-
           npm install @capacitor/core@6 @capacitor/android@6 \
             @capacitor/filesystem@6 @capacitor/share@6 xlsx-js-style@1.2.0
-
           npm install -D @capacitor/cli@6 esbuild
-
           mkdir -p vendor
-
           cp node_modules/xlsx-js-style/dist/xlsx.min.js vendor/xlsx.full.min.js
-
           npx esbuild native-downloads-entry.js \
             --bundle --format=iife --platform=browser \
             --outfile=native-downloads.js
-
           cd ..
-
           npm init -y
-
           npm install @capacitor/core@6 @capacitor/android@6 \
             @capacitor/filesystem@6 @capacitor/share@6
-
           npm install -D @capacitor/cli@6
-
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.mealcost.manager",
@@ -117,102 +95,65 @@ jobs:
             "webDir": "www"
           }
           EOF
-
           npx cap add android
           npx cap sync android
-
           cp -R www/android-icon-assets/res/. android/app/src/main/res/
 
-      - name: Set Android Version 2.6.17
+      - name: Set Android Version 2.6.18
         run: |
           python3 <<'PYVERSION'
           from pathlib import Path
           import re
-
           p = Path("android/app/build.gradle")
-
           if not p.exists():
               raise SystemExit("ERROR: android/app/build.gradle not found")
-
           s = p.read_text()
-
-          s, code_count = re.subn(
-              r"versionCode\s+\d+",
-              "versionCode 277",
-              s,
-              count=1
-          )
-
-          s, name_count = re.subn(
-              r'versionName\s+"[^"]+"',
-              'versionName "2.6.17"',
-              s,
-              count=1
-          )
-
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 278", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "2.6.18"', s, count=1)
           if code_count != 1 or name_count != 1:
-              raise SystemExit("ERROR: Could not set Android version")
-
+              raise SystemExit("ERROR: Could not set Android versionCode/versionName")
           p.write_text(s)
-
-          print("Android version set to 2.6.17 (code 277)")
+          print("Android version set to 2.6.18 (code 278)")
           PYVERSION
 
       - name: Configure Maven Mirror
         run: |
           python3 <<'PY'
           from pathlib import Path
-
           mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
-
           for p in Path("android").rglob("*.gradle"):
               content = p.read_text()
-
               if "mavenCentral()" in content:
-                  p.write_text(
-                      content.replace(
-                          "mavenCentral()",
-                          mirror + "\n        mavenCentral()"
-                      )
-                  )
+                  p.write_text(content.replace("mavenCentral()", mirror + "\n        mavenCentral()"))
           PY
 
-      - name: Build Debug APK V2.6.17
+      - name: Build Debug APK V2.6.18
         working-directory: android
         shell: bash
         run: |
           chmod +x gradlew
-
           for attempt in 1 2 3; do
             echo "Build attempt $attempt"
-
             if ./gradlew assembleDebug --no-daemon --max-workers=2; then
               exit 0
             fi
-
             if [ "$attempt" -lt 3 ]; then
               sleep $((attempt * 30))
             fi
           done
-
           echo "ERROR: APK build failed after 3 attempts"
           exit 1
 
-      - name: Verify APK V2.6.17
+      - name: Verify APK V2.6.18
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-
-          test -s "$APK" || {
-            echo "ERROR: APK missing or empty"
-            exit 1
-          }
-
+          test -s "$APK" || { echo "ERROR: APK missing or empty"; exit 1; }
           ls -lh "$APK"
 
-      - name: Upload APK V2.6.17
+      - name: Upload APK V2.6.18
         uses: actions/upload-artifact@v4
         with:
-          name: Meal-Cost-Manager-V2.6.17-APK
+          name: Meal-Cost-Manager-V2.6.18-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
