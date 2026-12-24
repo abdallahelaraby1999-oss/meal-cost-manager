@@ -1,7 +1,7 @@
 ```yaml
 name: Build Meal Cost Manager APK V2.6.40
 
-on:
+"on":
   workflow_dispatch:
   push:
     branches:
@@ -63,105 +63,74 @@ jobs:
           set -euo pipefail
           rm -rf extracted www android
           mkdir -p extracted www
-
           unzip -q Meal_Cost_Manager_V2.6.40_GitHub.zip -d extracted
-
           APP_DIR=$(find extracted -type f -name index.html -printf '%h\n' | head -n 1)
-
           test -n "$APP_DIR" || {
             echo "ERROR: index.html not found"
             exit 1
           }
-
           cp -R "$APP_DIR"/. www/
-
           test -f www/index.html
           test -f www/native-downloads-entry.js
           test -d www/android-icon-assets/res
-
           cd www
-
           npm init -y
-
           npm install @capacitor/core@6 @capacitor/android@6 \
             @capacitor/filesystem@6 @capacitor/share@6 \
             xlsx-js-style@1.2.0 html2pdf.js@0.10.1 \
             html2canvas@1.4.1 jspdf@2.5.2
-
           npm install -D @capacitor/cli@6 esbuild
-
           mkdir -p vendor
-
           cp node_modules/xlsx-js-style/dist/xlsx.min.js vendor/xlsx.full.min.js
           cp node_modules/html2canvas/dist/html2canvas.min.js vendor/html2canvas.min.js
           cp node_modules/html2pdf.js/dist/html2pdf.bundle.min.js vendor/html2pdf.bundle.min.js
           cp node_modules/jspdf/dist/jspdf.umd.min.js vendor/jspdf.umd.min.js
-
           test -s vendor/html2canvas.min.js
           test -s vendor/html2pdf.bundle.min.js
           test -s vendor/jspdf.umd.min.js
-
           npx esbuild native-downloads-entry.js \
             --bundle --format=iife --platform=browser \
             --outfile=native-downloads.js
-
           cd ..
-
           npm init -y
-
           npm install @capacitor/core@6 @capacitor/android@6 \
             @capacitor/filesystem@6 @capacitor/share@6
-
           npm install -D @capacitor/cli@6
-
           cat > capacitor.config.json <<'EOF'
           {"appId":"com.mealcost.manager","appName":"Meal Cost Manager","webDir":"www"}
           EOF
-
           npx cap add android
           npx cap sync android
-
           cp -R www/android-icon-assets/res/. android/app/src/main/res/
 
       - name: Verify PDF Libraries
         shell: bash
         run: |
           set -euo pipefail
-
           test -s www/vendor/html2canvas.min.js
           test -s www/vendor/html2pdf.bundle.min.js
           test -s www/vendor/jspdf.umd.min.js
-
           grep -q "vendor/html2canvas.min.js" www/index.html
           grep -q "vendor/html2pdf.bundle.min.js" www/index.html
           grep -q "vendor/jspdf.umd.min.js" www/index.html
-
           echo "PDF libraries verified successfully."
 
       - name: Set Android Version 2.6.40
         shell: bash
         run: |
           set -euo pipefail
-
           python3 <<'PYVERSION'
           from pathlib import Path
           import re
-
           p = Path('android/app/build.gradle')
-
           if not p.exists():
               raise SystemExit('ERROR: build.gradle not found')
-
           s = p.read_text()
-
           s, a = re.subn(r'versionCode\s+\d+', 'versionCode 300', s, count=1)
           s, b = re.subn(r'versionName\s+"[^"]+"', 'versionName "2.6.40"', s, count=1)
-
           if a != 1 or b != 1:
               raise SystemExit('ERROR: Could not set Android version')
-
           p.write_text(s)
-
           print('Android version set to 2.6.40')
           PYVERSION
 
@@ -169,15 +138,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           python3 <<'PY'
           from pathlib import Path
-
           mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
-
           for p in Path('android').rglob('*.gradle'):
               content = p.read_text()
-
               if 'mavenCentral()' in content and mirror not in content:
                   p.write_text(
                       content.replace(
@@ -192,21 +157,16 @@ jobs:
         shell: bash
         run: |
           set -e
-
           chmod +x gradlew
-
           for attempt in 1 2 3; do
             echo "Build attempt $attempt"
-
             if ./gradlew assembleDebug --no-daemon --max-workers=2; then
               exit 0
             fi
-
             if [ "$attempt" -lt 3 ]; then
               sleep $((attempt * 30))
             fi
           done
-
           echo "ERROR: APK build failed"
           exit 1
 
@@ -214,14 +174,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-
           test -s "$APK" || {
             echo "ERROR: APK missing or empty"
             exit 1
           }
-
           ls -lh "$APK"
 
       - name: Upload APK V2.6.40
