@@ -98,7 +98,7 @@ jobs:
           grep -q "vendor/html2canvas.min.js" www/index.html
           grep -q "vendor/html2pdf.bundle.min.js" www/index.html
           grep -q "vendor/jspdf.umd.min.js" www/index.html
-          echo "PDF libraries exist and are referenced by the app."
+          echo "PDF libraries verified."
 
       - name: Set Android Version 2.6.40
         shell: bash
@@ -108,11 +108,13 @@ jobs:
           from pathlib import Path
           import re
           p=Path('android/app/build.gradle')
-          if not p.exists(): raise SystemExit('ERROR: android/app/build.gradle not found')
+          if not p.exists():
+              raise SystemExit('ERROR: android/app/build.gradle not found')
           s=p.read_text()
           s,a=re.subn(r'versionCode\s+\d+','versionCode 300',s,count=1)
           s,b=re.subn(r'versionName\s+"[^"]+"','versionName "2.6.40"',s,count=1)
-          if a!=1 or b!=1: raise SystemExit('ERROR: Could not set Android version')
+          if a!=1 or b!=1:
+              raise SystemExit('ERROR: Could not set Android version')
           p.write_text(s)
           print('Android version set to 2.6.40 (code 300)')
           PYVERSION
