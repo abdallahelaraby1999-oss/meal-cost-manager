@@ -1,4 +1,4 @@
-name: Build Meal Cost Manager APK V2.7.5
+name: Build Meal Cost Manager APK V2.7.6
 
 'on':
   workflow_dispatch:
@@ -40,21 +40,21 @@ jobs:
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
             "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Check V2.7.5 ZIP
+      - name: Check V2.7.6 ZIP
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="Meal_Cost_Manager_V2.7.5_GitHub.zip"
+          ZIP_FILE="Meal_Cost_Manager_V2.7.6_GitHub.zip"
           test -s "$ZIP_FILE" || { echo "ERROR: $ZIP_FILE not found in repository root"; ls -la; exit 1; }
           unzip -t "$ZIP_FILE"
 
-      - name: Prepare App V2.7.5 and Bundle PDF Libraries
+      - name: Prepare App V2.7.6 and Bundle PDF Libraries
         shell: bash
         run: |
           set -euo pipefail
           rm -rf extracted www android
           mkdir -p extracted www
-          unzip -q Meal_Cost_Manager_V2.7.5_GitHub.zip -d extracted
+          unzip -q Meal_Cost_Manager_V2.7.6_GitHub.zip -d extracted
           APP_DIR=$(find extracted -type f -name index.html -printf '%h\n' | head -n 1)
           test -n "$APP_DIR" || { echo "ERROR: index.html not found inside ZIP"; exit 1; }
           cp -R "$APP_DIR"/. www/
@@ -99,7 +99,7 @@ jobs:
           grep -q "vendor/jspdf.umd.min.js" www/index.html
           echo "Both local PDF libraries exist and are referenced by the app."
 
-      - name: Set Android Version 2.7.5
+      - name: Set Android Version 2.7.6
         shell: bash
         run: |
           set -euo pipefail
@@ -109,11 +109,11 @@ jobs:
           p=Path('android/app/build.gradle')
           if not p.exists(): raise SystemExit('ERROR: android/app/build.gradle not found')
           s=p.read_text()
-          s,a=re.subn(r'versionCode\s+\d+','versionCode 315',s,count=1)
-          s,b=re.subn(r'versionName\s+"[^"]+"','versionName "2.7.5"',s,count=1)
+          s,a=re.subn(r'versionCode\s+\d+','versionCode 316',s,count=1)
+          s,b=re.subn(r'versionName\s+"[^"]+"','versionName "2.7.6"',s,count=1)
           if a!=1 or b!=1: raise SystemExit('ERROR: Could not set Android version')
           p.write_text(s)
-          print('Android version set to 2.7.5 (code 315)')
+          print('Android version set to 2.7.6 (code 315)')
           PYVERSION
 
       - name: Configure Maven Mirror
@@ -129,7 +129,7 @@ jobs:
                   p.write_text(content.replace('mavenCentral()',mirror+'\n        mavenCentral()'))
           PY
 
-      - name: Build Debug APK V2.7.5
+      - name: Build Debug APK V2.7.6
         working-directory: android
         shell: bash
         run: |
@@ -143,7 +143,7 @@ jobs:
           echo "ERROR: APK build failed after 3 attempts"
           exit 1
 
-      - name: Verify APK V2.7.5
+      - name: Verify APK V2.7.6
         shell: bash
         run: |
           set -euo pipefail
@@ -151,10 +151,10 @@ jobs:
           test -s "$APK" || { echo "ERROR: APK missing or empty"; exit 1; }
           ls -lh "$APK"
 
-      - name: Upload APK V2.7.5
+      - name: Upload APK V2.7.6
         uses: actions/upload-artifact@v4
         with:
-          name: Meal-Cost-Manager-V2.7.5-APK
+          name: Meal-Cost-Manager-V2.7.6-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
